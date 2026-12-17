@@ -2,6 +2,7 @@
 
 import { useCallback, useRef, useState } from 'react';
 import RoseCanvas from '@/components/RoseCanvas';
+import LanguagePicker from '@/components/LanguagePicker';
 import { LANGUAGES } from '@/data/languages';
 
 export default function HomePage() {
@@ -34,11 +35,10 @@ export default function HomePage() {
     setBloom(val);
   };
 
-  const handleSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const val = Number(e.target.value);
+  const handleSelectLanguage = useCallback((val: number) => {
     setSelectedLanguage(val);
     setTappedLanguage(val >= 0 ? val : null);
-  };
+  }, []);
 
   const handleReplay = () => {
     setIsManualBloom(false);
@@ -130,32 +130,10 @@ export default function HomePage() {
             />
           </label>
 
-          <div className="control-select-wrap">
-            <select
-              className="control-select"
-              value={selectedLanguage}
-              onChange={handleSelectChange}
-              aria-label="Filter by language"
-            >
-              <option value={-1}>All languages</option>
-              {LANGUAGES.map(([lang], idx) => (
-                <option key={`${lang}-${idx}`} value={idx}>
-                  {lang}
-                </option>
-              ))}
-            </select>
-            <span className="control-select-chevron" aria-hidden="true">
-              <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                <path
-                  d="M3 4.5L6 7.5L9 4.5"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </span>
-          </div>
+          <LanguagePicker
+            selectedLanguage={selectedLanguage}
+            onSelect={handleSelectLanguage}
+          />
         </nav>
       </div>
     </main>
