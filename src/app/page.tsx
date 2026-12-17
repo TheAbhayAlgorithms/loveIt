@@ -2,8 +2,10 @@
 
 import { useCallback, useRef, useState } from 'react';
 import RoseCanvas from '@/components/RoseCanvas';
-import { Tabs, TabsList, TabsTrigger } from '@/components/tabs';
+import LanguagePicker from '@/components/LanguagePicker';
 import { LANGUAGES } from '@/data/languages';
+import { motionTokens } from '@/lib/motion-tokens';
+import { LayoutGroup, motion, useReducedMotion } from 'motion/react';
 
 export default function HomePage() {
   const [bloom, setBloom] = useState(0);
@@ -13,6 +15,8 @@ export default function HomePage() {
   const [tappedLanguage, setTappedLanguage] = useState<number | null>(null);
   const [replayTrigger, setReplayTrigger] = useState(0);
 
+  const reduced = useReducedMotion();
+  const [activeNav, setActiveNav] = useState<'replay' | 'spin' | 'lang' | null>(null);
   const countRef = useRef<HTMLDivElement>(null);
   const bloomInputRef = useRef<HTMLInputElement>(null);
 
@@ -35,10 +39,9 @@ export default function HomePage() {
     setBloom(val);
   };
 
-  const handleTabsChange = useCallback((val: string) => {
-    const idx = val === 'all' ? -1 : Number(val);
-    setSelectedLanguage(idx);
-    setTappedLanguage(idx >= 0 ? idx : null);
+  const handleSelectLanguage = useCallback((val: number) => {
+    setSelectedLanguage(val);
+    setTappedLanguage(val >= 0 ? val : null);
   }, []);
 
   const handleReplay = () => {
@@ -100,53 +103,72 @@ export default function HomePage() {
           )}
         </div>
 
-        <div className="tabs-nav-wrap">
-          <Tabs
-            value={selectedLanguage >= 0 ? String(selectedLanguage) : 'all'}
-            onValueChange={handleTabsChange}
-          >
-            <TabsList aria-label="Choose a language">
-              <TabsTrigger value="all">All</TabsTrigger>
-              {LANGUAGES.map(([lang], idx) => (
-                <TabsTrigger key={`${lang}-${idx}`} value={String(idx)}>
-                  {lang}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
-        </div>
+        <LayoutGroup id="rose-navbar">
+          <nav className="control-bar" aria-label="Rose controls">
+            <button
+              type="button"
+              className="nav-pill-btn"
+              onMouseEnter={() => setActiveNav('replay')}
+              onMouseLeave={() => setActiveNav(null)}
+              onClick={handleReplay}
+            >
+              {activeNav === 'replay' && (
+                <motion.span
+                  className="nav-pill-bg"
+                  layoutId="nav-pill"
+                  transition={reduced ? { duration: 0 } : motionTokens.spring.morph}
+                  aria-hidden="true"
+                />
+              )}
+              <span className="nav-pill-label">Replay</span>
+            </button>
 
-        <nav className="control-bar" aria-label="Rose controls">
-          <button
-            type="button"
-            className="control-btn"
-            onClick={handleReplay}
-          >
-            Replay
-          </button>
+            <button
+              type="button"
+              className={`nav-pill-btn ${!autoRotate ? 'is-selected' : ''}`}
+              onMouseEnter={() => setActiveNav('spin')}
+              onMouseLeave={() => setActiveNav(null)}
+              onClick={() => setAutoRotate((r) => !r)}
+            >
+              {(activeNav === 'spin' || (!autoRotate && activeNav === null)) && (
+                <motion.span
+                  className="nav-pill-bg"
+                  layoutId="nav-pill"
+                  transition={reduced ? { duration: 0 } : motionTokens.spring.morph}
+                  aria-hidden="true"
+                />
+              )}
+              <span className="nav-pill-label">
+                {autoRotate ? 'Pause spin' : 'Spin'}
+              </span>
+            </button>
 
-          <button
-            type="button"
-            className={`control-btn ${!autoRotate ? 'is-active' : ''}`}
-            onClick={() => setAutoRotate((r) => !r)}
-          >
-            {autoRotate ? 'Pause spin' : 'Spin'}
-          </button>
+            <label className="control-slider">
+              <span>Bloom</span>
+              <input
+                ref={bloomInputRef}
+                type="range"
+                min={0}
+                max={1}
+                step={0.01}
+                defaultValue={0}
+                onChange={handleBloomChange}
+                aria-label="Bloom amount"
+              />
+            </label>
 
-          <label className="control-slider">
-            <span>Bloom</span>
-            <input
-              ref={bloomInputRef}
-              type="range"
-              min={0}
-              max={1}
-              step={0.01}
-              defaultValue={0}
-              onChange={handleBloomChange}
-              aria-label="Bloom amount"
-            />
-          </label>
-        </nav>
+            <div
+              onMouseEnter={() => setActiveNav('lang')}
+              onMouseLeave={() => setActiveNav(null)}
+            >
+              <LanguagePicker
+                selectedLanguage={selectedLanguage}
+                onSelect={handleSelectLanguage}
+                showMorphHighlight={activeNav === 'lang'}
+              />
+            </div>
+          </nav>
+        </LayoutGroup>
       </div>
     </main>
   );
