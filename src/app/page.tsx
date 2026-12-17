@@ -2,7 +2,7 @@
 
 import { useCallback, useRef, useState } from 'react';
 import RoseCanvas from '@/components/RoseCanvas';
-import LanguagePicker from '@/components/LanguagePicker';
+import { Tabs, TabsList, TabsTrigger } from '@/components/tabs';
 import { LANGUAGES } from '@/data/languages';
 
 export default function HomePage() {
@@ -35,9 +35,10 @@ export default function HomePage() {
     setBloom(val);
   };
 
-  const handleSelectLanguage = useCallback((val: number) => {
-    setSelectedLanguage(val);
-    setTappedLanguage(val >= 0 ? val : null);
+  const handleTabsChange = useCallback((val: string) => {
+    const idx = val === 'all' ? -1 : Number(val);
+    setSelectedLanguage(idx);
+    setTappedLanguage(idx >= 0 ? idx : null);
   }, []);
 
   const handleReplay = () => {
@@ -99,6 +100,22 @@ export default function HomePage() {
           )}
         </div>
 
+        <div className="tabs-nav-wrap">
+          <Tabs
+            value={selectedLanguage >= 0 ? String(selectedLanguage) : 'all'}
+            onValueChange={handleTabsChange}
+          >
+            <TabsList aria-label="Choose a language">
+              <TabsTrigger value="all">All</TabsTrigger>
+              {LANGUAGES.map(([lang], idx) => (
+                <TabsTrigger key={`${lang}-${idx}`} value={String(idx)}>
+                  {lang}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
+        </div>
+
         <nav className="control-bar" aria-label="Rose controls">
           <button
             type="button"
@@ -129,11 +146,6 @@ export default function HomePage() {
               aria-label="Bloom amount"
             />
           </label>
-
-          <LanguagePicker
-            selectedLanguage={selectedLanguage}
-            onSelect={handleSelectLanguage}
-          />
         </nav>
       </div>
     </main>

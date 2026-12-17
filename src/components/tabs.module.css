@@ -1,0 +1,157 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: min(720px, calc(100vw - 24px));
+}
+
+.listShell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  border-radius: 9999px;
+  background: rgba(24, 10, 18, 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(231, 90, 148, 0.28);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  padding: 5px;
+  overflow: hidden;
+}
+
+.viewport {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  scroll-behavior: smooth;
+}
+
+.viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.listShell[data-overflow='true'][data-left='true'] .viewport {
+  mask-image: linear-gradient(to right, transparent 0, #000 32px, #000 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 32px, #000 100%);
+}
+
+.listShell[data-overflow='true'][data-right='true'] .viewport {
+  mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 32px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 32px), transparent 100%);
+}
+
+.listShell[data-overflow='true'][data-left='true'][data-right='true'] .viewport {
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 32px,
+    #000 calc(100% - 32px),
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 32px,
+    #000 calc(100% - 32px),
+    transparent 100%
+  );
+}
+
+.list {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 100%;
+}
+
+.trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 9999px;
+  background: transparent;
+  color: rgba(251, 234, 241, 0.72);
+  font-family: var(--font-poppins), system-ui, -apple-system, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 150ms ease;
+  flex-shrink: 0;
+}
+
+.trigger:hover {
+  color: #fff3f8;
+}
+
+.trigger[data-state='active'] {
+  color: #ffeda6;
+}
+
+.trigger:focus-visible {
+  outline: 2px solid #ff8fbd;
+  outline-offset: -2px;
+}
+
+.selection {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: rgba(231, 90, 148, 0.24);
+  border: 1px solid rgba(255, 143, 189, 0.55);
+  box-shadow: 0 0 14px rgba(231, 90, 148, 0.22);
+  z-index: 0;
+}
+
+.triggerLabel {
+  position: relative;
+  z-index: 1;
+}
+
+.scrollButton {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  border: 1px solid rgba(114, 52, 82, 0.65);
+  background: rgba(34, 13, 24, 0.92);
+  color: #ff8fbd;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: opacity 140ms ease, background-color 140ms ease, border-color 140ms ease;
+}
+
+.scrollLeft {
+  margin-right: 4px;
+}
+
+.scrollRight {
+  margin-left: 4px;
+}
+
+.scrollButton:hover:not(:disabled) {
+  background: rgba(68, 28, 49, 0.95);
+  border-color: rgba(231, 90, 148, 0.7);
+}
+
+.scrollButton:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+.content {
+  width: 100%;
+}
