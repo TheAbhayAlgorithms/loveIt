@@ -20,6 +20,9 @@
   },
   "homepage": "https://github.com/TheAbhayAlgorithms/loveIt#readme",
   "dependencies": {
+    "@radix-ui/react-tabs": "^1.2.5",
+    "lucide-react": "^1.94.0",
+    "motion": "^15.0.3",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
