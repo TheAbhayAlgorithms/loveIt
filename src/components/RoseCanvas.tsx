@@ -304,16 +304,35 @@ export default function RoseCanvas({
           float x=position.x;
           float u=clamp(aS.x+position.y*aS.w,-1.,1.);
           vec3 p=shape(aM.y,aP,u,aS.y+x*aS.z);
-          float t=clamp(uIn*1.8-aM.z*.8,0.,1.); t=t*t*(3.-2.*t);
-          float band=floor(aM.z*60.);
-          vec3 start=vec3(sin(band*12.9)*5.+x*.7+sin(uTime*3.+band)*.4,
-                          band*.13-5.+position.y*.05,
-                          fract(aM.z*91.7)*4.-2.);
-          p=mix(start,p,t);
+
+          // Staggered botanical assembly: stem & leaves frame first, then petals weave in
+          float order = aM.y < .5 ? (.18 + (1. - aP.y) * .32 + aM.z * .35) : (aM.z * .42);
+          float t = clamp(uIn * 1.85 - order, 0., 1.);
+          float tx = clamp(t * 1.18 - x * .18, 0., 1.);
+          tx = tx * tx * (3. - 2. * tx);
+
+          // Opposing paired spirals so adjacent words curve in and merge to frame the rose
+          float pairSign = mod(floor(aM.x), 2.) * 2. - 1.;
+          float inv = 1. - tx;
+          float swirl = inv * inv * (3.2 * pairSign + sin(aM.z * 23.7 + uTime * .8) * 1.1);
+          float cs = cos(swirl), sn = sin(swirl);
+
+          float radialExpand = 1. + inv * inv * (2.2 + aM.z * 2.4);
+          vec3 q = vec3(p.x * radialExpand, p.y, p.z * radialExpand);
+          vec3 spiraled = vec3(q.x * cs - q.z * sn,
+                               q.y + inv * inv * (aM.y < .5 ? (1.5 - aM.z * 2.8) : (-1.6 + aM.z * 1.8)),
+                               q.x * sn + q.z * cs);
+          // Subtle ribbon wave along each phrase as it weaves into place
+          spiraled.y += sin(x * 3.14159 + aM.z * 12. + uTime * 2.5) * inv * .28;
+          p = mix(spiraled, p, tx);
+
           float col=mod(aM.x,uGrid.x), row=floor(aM.x/uGrid.x);
           vUv=vec2((col+x*aM.w)/uGrid.x, 1.-(row+.5-position.y)/uGrid.y);
           vec3 base = aM.y<.5 ? mix(vec3(.86,.24,.52),vec3(1.,.72,.85),aS.y*.8+aM.z*.3)
                               : mix(vec3(.12,.42,.28),vec3(.45,.78,.55),aM.z);
+          // Soft warm shimmer as pairs merge into the rose
+          float mergeGlow = sin(tx * 3.14159) * (1. - tx * .35);
+          base = mix(base, vec3(1., .86, .92), mergeGlow * .55);
           if(uSel>-.5) base = abs(aM.x-uSel)<.5 ? vec3(1.,.93,.6) : base*.18;
           vCol=base;
           gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
@@ -356,7 +375,7 @@ export default function RoseCanvas({
         fragmentShader: `uniform vec3 uC; uniform float uIn; varying float vV,vU;
           void main(){ float rim=max(smoothstep(.86,1.,vV),smoothstep(.88,1.,abs(vU))*vV);
             vec3 c=mix(uC*(.35+1.1*vV*vV), ${kind}.<1. ? vec3(.95,.45,.66) : uC*2.5, rim*.8);
-            gl_FragColor=vec4(c, smoothstep(.6,1.,uIn)*.96); }`,
+            gl_FragColor=vec4(c, smoothstep(.68,1.,uIn)*.96); }`,
       });
       const mesh = new THREE.Mesh(bGeo, bMat);
       mesh.frustumCulled = false;
@@ -447,12 +466,12 @@ export default function RoseCanvas({
     renderer.setAnimationLoop((now) => {
       const t = Math.max(0, (now - start) / 1000);
       uniforms.uTime.value = t;
-      const inVal = clamp(t / 3.5);
+      const inVal = clamp(t / 5.0);
       uniforms.uIn.value = inVal;
 
       let bloomVal = uniforms.uBloom.value;
       if (!stateRef.current.isManualBloom) {
-        bloomVal = clamp((t - 3.5) / 4.5);
+        bloomVal = clamp((t - 5.0) / 4.5);
         uniforms.uBloom.value = bloomVal;
       }
 
