@@ -1,18 +1,11 @@
 import type { Metadata, Viewport } from 'next';
-import { Cormorant_Garamond, Inter } from 'next/font/google';
+import { Poppins } from 'next/font/google';
 import './globals.css';
 
-const serif = Cormorant_Garamond({
-  subsets: ['latin'],
-  weight: ['500', '600'],
-  variable: '--font-serif',
-  display: 'swap',
-});
-
-const sans = Inter({
+const poppins = Poppins({
   subsets: ['latin'],
   weight: ['400', '500', '600'],
-  variable: '--font-sans',
+  variable: '--font-poppins',
   display: 'swap',
 });
 
@@ -36,7 +29,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${serif.variable} ${sans.variable}`}>
+    <html lang="en" className={poppins.variable}>
       <body>{children}</body>
     </html>
   );

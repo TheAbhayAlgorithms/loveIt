@@ -13,7 +13,7 @@ body {
   overflow: hidden;
   background: #070205;
   color: #fbeaf1;
-  font-family: var(--font-serif), Georgia, serif;
+  font-family: var(--font-poppins), system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -55,7 +55,7 @@ body {
 }
 
 .hud-sub {
-  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-poppins), system-ui, -apple-system, sans-serif;
   font-size: 0.78rem;
   font-weight: 400;
   line-height: 1.45;
@@ -88,7 +88,7 @@ body {
 }
 
 .phrase-label {
-  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-poppins), system-ui, -apple-system, sans-serif;
   font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 0.16em;
@@ -127,7 +127,7 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-poppins), system-ui, -apple-system, sans-serif;
   font-size: 0.78rem;
   font-weight: 500;
   color: #fbeaf1;
@@ -270,7 +270,7 @@ body {
   background: transparent;
   border: none;
   outline: none;
-  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-poppins), system-ui, -apple-system, sans-serif;
   font-size: 0.85rem;
   color: #fff3f8;
 }
@@ -349,7 +349,7 @@ body {
 }
 
 .lang-option-name {
-  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-poppins), system-ui, -apple-system, sans-serif;
   font-size: 0.8rem;
   font-weight: 500;
   color: #fff3f8;
@@ -357,7 +357,7 @@ body {
 }
 
 .lang-option-phrase {
-  font-family: var(--font-serif), Georgia, serif;
+  font-family: var(--font-poppins), system-ui, -apple-system, sans-serif;
   font-size: 0.95rem;
   color: #ffb8d6;
   text-align: right;
@@ -373,7 +373,7 @@ body {
 .lang-empty {
   padding: 24px 12px;
   text-align: center;
-  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-poppins), system-ui, -apple-system, sans-serif;
   font-size: 0.82rem;
   color: rgba(251, 234, 241, 0.55);
 }
