@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>I love you, 22,000 times</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#070205;color:#fbeaf1;font-family:Georgia,serif;overflow:hidden}
+  canvas{display:block;touch-action:none}
+  #head{position:fixed;top:18px;left:20px;pointer-events:none}
+  #count{font-size:34px}
+  .sub{font:12px system-ui,sans-serif;opacity:.75;line-height:1.6}
+  #info{position:fixed;left:50%;bottom:74px;transform:translateX(-50%);text-align:center;pointer-events:none;
+    width:92%;font-size:24px;text-shadow:0 0 12px #000,0 0 4px #000}
+  #info small{display:block;font:11px system-ui;color:#ff8fbd;letter-spacing:2px;text-transform:uppercase}
+  #bar{position:fixed;left:0;right:0;bottom:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:0 8px}
+  button,select,label{font:12px system-ui;color:#fbeaf1;background:#24101a;border:1px solid #5b2a42;border-radius:20px;padding:8px 14px}
+  label{display:flex;gap:8px;align-items:center}
+  input{width:90px;accent-color:#e75a94}
+</style>
+<script type="importmap">{"imports":{
+ "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+ "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="head"><div id="count">0</div><div class="sub">times "I love you"<br><span id="langs"></span> languages</div></div>
+<div id="info"><small>drag to rotate · pinch or scroll to zoom</small>tap any line to read it</div>
+<div id="bar">
+  <button id="replay">Replay</button>
+  <button id="spin">Pause spin</button>
+  <label>Bloom <input id="bloom" type="range" min="0" max="1" step="0.01" value="1"></label>
+  <select id="pick"><option value="-1">All languages</option></select>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+
+// Add more lines here: ['Language','phrase']
+const L = `English|I love you
+Hindi|मैं तुमसे प्यार करता हूँ
+Bengali|আমি তোমাকে ভালোবাসি
+Gujarati|હું તને પ્રેમ કરું છું
+Punjabi|ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ
+Marathi|माझे तुझ्यावर प्रेम आहे
+Tamil|நான் உன்னை காதலிக்கிறேன்
+Telugu|నేను నిన్ను ప్రేమిస్తున్నాను
+Kannada|ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ
+Malayalam|ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു
+Odia|ମୁଁ ତୁମକୁ ଭଲ ପାଏ
+Assamese|মই তোমাক ভাল পাওঁ
+Nepali|म तिमीलाई माया गर्छु
+Sinhala|මම ඔයාට ආදරෙයි
+Sanskrit|त्वयि स्निह्यामि
+Urdu|میں تم سے پیار کرتا ہوں
+Konkani|हांव तुजो मोग करतां
+Maithili|हम अहाँसँ प्रेम करैत छी
+Bhojpuri|हम तोहसे प्यार करीले
+French|Je t'aime
+Spanish|Te amo
+German|Ich liebe dich
+Italian|Ti amo
+Portuguese|Eu te amo
+Romanian|Te iubesc
+Catalan|T'estimo
+Galician|Quérote
+Occitan|T'aimi
+Corsican|Ti tengu caru
+Sardinian|Deo t'amo
+Romansh|Jau t'am
+Basque|Maite zaitut
+Latin|Te amo
+Dutch|Ik hou van jou
+Afrikaans|Ek is lief vir jou
+West Frisian|Ik hâld fan dy
+Luxembourgish|Ech hunn dech gär
+Swiss German|Ich liebe di
+Yiddish|איך האָב דיך ליב
+Swedish|Jag älskar dig
+Norwegian|Jeg elsker deg
+Danish|Jeg elsker dig
+Icelandic|Ég elska þig
+Faroese|Eg elski teg
+Finnish|Minä rakastan sinua
+Estonian|Ma armastan sind
+Hungarian|Szeretlek
+Latvian|Es tevi mīlu
+Lithuanian|Aš tave myliu
+Polish|Kocham cię
+Czech|Miluji tě
+Slovak|Ľúbim ťa
+Slovenian|Ljubim te
+Croatian|Volim te
+Serbian|Волим те
+Bosnian|Volim te
+Macedonian|Те сакам
+Bulgarian|Обичам те
+Russian|Я тебя люблю
+Ukrainian|Я тебе кохаю
+Belarusian|Я цябе кахаю
+Albanian|Të dua
+Greek|Σ' αγαπώ
+Armenian|Ես քեզ սիրում եմ
+Georgian|მე შენ მიყვარხარ
+Irish|Tá grá agam duit
+Scottish Gaelic|Tha gaol agam ort
+Welsh|Rwy'n dy garu di
+Breton|Da garout a ran
+Maltese|Inħobbok
+Turkish|Seni seviyorum
+Azerbaijani|Səni sevirəm
+Uzbek|Men seni sevaman
+Kazakh|Мен сені сүйемін
+Kyrgyz|Мен сени сүйөм
+Turkmen|Men seni söýýärin
+Tatar|Мин сине яратам
+Mongolian|Би чамд хайртай
+Arabic|أحبك
+Hebrew|אני אוהב אותך
+Persian|دوستت دارم
+Tajik|Ман туро дӯст медорам
+Pashto|زه له تا سره مينه لرم
+Kurdish|Ez ji te hez dikim
+Chinese|我爱你
+Cantonese|我愛你
+Japanese|愛してる
+Korean|사랑해
+Tibetan|ང་ཁྱེད་རང་ལ་དགའ་པོ་ཡོད
+Vietnamese|Anh yêu em
+Thai|ฉันรักคุณ
+Lao|ຂ້ອຍຮັກເຈົ້າ
+Khmer|ខ្ញុំស្រលាញ់អ្នក
+Burmese|မင်းကိုချစ်တယ်
+Indonesian|Aku cinta kamu
+Malay|Saya cintakan awak
+Javanese|Aku tresna karo kowe
+Sundanese|Abdi bogoh ka anjeun
+Tagalog|Mahal kita
+Cebuano|Gihigugma ko ikaw
+Ilocano|Ay-ayatenka
+Malagasy|Tiako ianao
+Hawaiian|Aloha au iā ʻoe
+Māori|E aroha ana ahau ki a koe
+Samoan|Ou te alofa ia te oe
+Tongan|ʻOku ou ʻofa atu
+Tahitian|Ua here au ia oe
+Fijian|Au lomani iko
+Swahili|Nakupenda
+Zulu|Ngiyakuthanda
+Xhosa|Ndiyakuthanda
+Sesotho|Kea u rata
+Setswana|Ke a go rata
+Shona|Ndinokuda
+Yoruba|Mo nífẹ̀ẹ́ rẹ
+Igbo|A hụrụ m gị n'anya
+Hausa|Ina son ki
+Amharic|እወድሻለሁ
+Somali|Waan ku jeclahay
+Kinyarwanda|Ndagukunda
+Lingala|Nalingi yo
+Wolof|Dama la nopp
+Esperanto|Mi amas vin
+Haitian Creole|Mwen renmen ou
+Guarani|Rohayhu
+Quechua|Kuyayki
+Klingon|qamuSHa'`.split('\n').map(s=>s.split('|'));
+
+const TOTAL = 22000, STEM = 900, LEAF = 800;   // per leaf
+document.getElementById('langs').textContent = L.length;
+const pick = document.getElementById('pick');
+L.forEach((l,i)=>pick.add(new Option(l[0],i)));
+
+// ---------- text atlas ----------
+const CW=1024, CH=64, COLS=2, ROWS=Math.ceil(L.length/COLS);
+const atlas=document.createElement('canvas'); atlas.width=CW*COLS; atlas.height=CH*ROWS;
+const g=atlas.getContext('2d');
+g.font='600 42px system-ui, "Noto Sans", sans-serif'; g.fillStyle='#fff'; g.textBaseline='middle';
+const widths=L.map((l,i)=>{
+  const x=(i%COLS)*CW, y=Math.floor(i/COLS)*CH;
+  g.fillText(l[1],x+4,y+CH/2,CW-8);
+  return Math.min(CW,g.measureText(l[1]).width+16);
+});
+const tex=new THREE.CanvasTexture(atlas); tex.anisotropy=8;
+
+// ---------- scene ----------
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+document.body.prepend(renderer.domElement);
+const scene=new THREE.Scene(); scene.background=new THREE.Color('#070205');
+const camera=new THREE.PerspectiveCamera(40,1,.05,100);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true; controls.autoRotate=true; controls.autoRotateSpeed=.8;
+controls.minDistance=.6; controls.maxDistance=25; controls.zoomToCursor=true;
+function home(){
+  const d=Math.max(9, 6.5/(innerWidth/innerHeight));
+  controls.target.set(0,-.9,0); camera.position.set(0,-.9+d*.55,d*.84);
+}
+function resize(){
+  renderer.setSize(innerWidth,innerHeight);
+  camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix();
+}
+addEventListener('resize',resize); resize(); home();
+
+// ---------- petals ----------
+const petals=[];  // [angle, layer 0..1, length, half-angle]
+[3,3,4,5,5,6,7].forEach((n,k)=>{
+  const t=k/6;
+  for(let i=0;i<n;i++) petals.push([i/n*Math.PI*2+k*2.4, t, .8+t*1.15, Math.PI/n*(1.3-.1*t)]);
+});
+
+// Shape shared by GPU (drawing) and CPU (tapping). kind: 0 petal, 1 stem, 2 leaf
+const GLSL=`
+uniform float uBloom;
+vec3 shape(float kind, vec4 P, float u, float v){
+  if(kind<.5){
+    float a=P.x, k=P.y, len=P.z, half_=P.w;
+    float o=smoothstep(0.,1.,clamp(uBloom*1.5-(1.-k)*.5,0.,1.)); // outer petals open first
+    float t0=mix(.55+.3*k, .12+1.05*k*k+.15*k, o);
+    float t1=mix(-.65, -.55+2.5*k*k, o);
+    float vv=v*(1.-.2*u*u*u*u);                 // rounded tip
+    float d=t1-t0; if(abs(d)<.001) d=.001;
+    float r=.08+len*(cos(t0)-cos(t0+d*vv))/d;
+    float y=len*(sin(t0+d*vv)-sin(t0))/d;
+    float w=half_*(.25+.75*sin(min(vv*1.25,1.)*1.5708));
+    float ang=a+u*w;
+    y+=u*u*vv*.16 + sin(u*5.+a*3.)*.05*vv*vv*o;  // ruffled edge
+    r+=u*.07*vv;                                 // petals overlap, not intersect
+    return vec3(cos(ang)*r, y+(1.-k)*.3, sin(ang)*r);
+  }
+  if(kind<1.5){                                  // stem
+    float ang=u*3.14159, y=-v*4.4;
+    return vec3(cos(ang)*.085+sin(v*3.)*.12, y+.03, sin(ang)*.085);
+  }
+  float a=P.x, w=sin(v*3.14159)*(1.-v*.35)*.48;  // leaves
+  float r=v*1.6, side=u*w;
+  return vec3(cos(a)*r-sin(a)*side+sin((-P.y/4.4)*3.)*.12,
+              P.y+v*.85-v*v*.45+abs(u)*w*.35,
+              sin(a)*r+cos(a)*side);
+}`;
+
+// ---------- 22,000 strands ----------
+let seed=7; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const aP=new Float32Array(TOTAL*4), aS=new Float32Array(TOTAL*4), aM=new Float32Array(TOTAL*4);
+const H=.038;   // letter height in world units
+const area=petals.map(p=>p[2]*p[2]*p[3]), sum=area.reduce((a,b)=>a+b);
+const nPetal=TOTAL-STEM-LEAF*2;
+let n=0;
+function add(kind,P,count,len,hu){
+  for(let i=0;i<count;i++,n++){
+    const lang=n%L.length, world=H*widths[lang]/CH;
+    const dv=Math.min(.6,world/len);
+    const u=((i*.618034)%1)*2-1;               // even spread across
+    const v=(i+.5)/count*(1.02-dv*.6)+(rnd()-.5)*.1;
+    aP.set(P,n*4);
+    aS.set([u, Math.max(0,Math.min(1-dv,v)), dv, hu],n*4);
+    aM.set([lang, kind, rnd(), widths[lang]/CW],n*4);
+  }
+}
+let used=0;
+petals.forEach((p,i)=>{
+  const c=i===petals.length-1 ? nPetal-used : Math.round(nPetal*area[i]/sum);
+  used+=c; add(0,p,c,p[2],H/(p[2]*p[3]*.7));
+});
+add(1,[0,0,0,0],STEM,4.4,.12);
+const leaves=[[.4,-2.6,0,0],[3.4,-3.1,0,0]];
+leaves.forEach(p=>add(2,p,LEAF,1.7,.07));
+
+const geo=new THREE.InstancedBufferGeometry();
+const plane=new THREE.PlaneGeometry(1,1,8,1); plane.translate(.5,0,0);
+geo.index=plane.index; geo.setAttribute('position',plane.attributes.position);
+geo.setAttribute('aP',new THREE.InstancedBufferAttribute(aP,4));
+geo.setAttribute('aS',new THREE.InstancedBufferAttribute(aS,4));
+geo.setAttribute('aM',new THREE.InstancedBufferAttribute(aM,4));
+geo.instanceCount=TOTAL;
+
+const uniforms={uBloom:{value:0},uIn:{value:0},uSel:{value:-1},uTime:{value:0},
+  uMap:{value:tex},uGrid:{value:new THREE.Vector2(COLS,ROWS)}};
+const text=new THREE.Mesh(geo,new THREE.ShaderMaterial({
+  uniforms, side:THREE.DoubleSide, transparent:true,
+  vertexShader:`
+    attribute vec4 aP,aS,aM; uniform float uIn,uTime,uSel; uniform vec2 uGrid;
+    varying vec2 vUv; varying vec3 vCol;
+    ${GLSL}
+    void main(){
+      float x=position.x;
+      float u=clamp(aS.x+position.y*aS.w,-1.,1.);
+      vec3 p=shape(aM.y,aP,u,aS.y+x*aS.z);
+      // intro: glitch bands fly into place
+      float t=clamp(uIn*1.8-aM.z*.8,0.,1.); t=t*t*(3.-2.*t);
+      float band=floor(aM.z*60.);
+      vec3 start=vec3(sin(band*12.9)*5.+x*.7+sin(uTime*3.+band)*.4,
+                      band*.13-5.+position.y*.05,
+                      fract(aM.z*91.7)*4.-2.);
+      p=mix(start,p,t);
+      float col=mod(aM.x,uGrid.x), row=floor(aM.x/uGrid.x);
+      vUv=vec2((col+x*aM.w)/uGrid.x, 1.-(row+.5-position.y)/uGrid.y);
+      vec3 base = aM.y<.5 ? mix(vec3(.86,.24,.52),vec3(1.,.72,.85),aS.y*.8+aM.z*.3)
+                          : mix(vec3(.12,.42,.28),vec3(.45,.78,.55),aM.z);
+      if(uSel>-.5) base = abs(aM.x-uSel)<.5 ? vec3(1.,.93,.6) : base*.18;
+      vCol=base;
+      gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+    }`,
+  fragmentShader:`
+    uniform sampler2D uMap; varying vec2 vUv; varying vec3 vCol;
+    void main(){
+      float a=texture2D(uMap,vUv).a;
+      if(a<.2) discard;
+      gl_FragColor=vec4(vCol,a);
+    }`}));
+text.frustumCulled=false; scene.add(text);
+
+// dark surfaces under the text so the flower looks solid
+function backing(kind,P,color){
+  const geo=new THREE.PlaneGeometry(1,1,24,24);
+  const mesh=new THREE.Mesh(geo,new THREE.ShaderMaterial({
+    uniforms:{uBloom:uniforms.uBloom,uIn:uniforms.uIn,uP:{value:new THREE.Vector4(...P)},uC:{value:new THREE.Color(color)}},
+    side:THREE.DoubleSide, transparent:true, polygonOffset:true, polygonOffsetFactor:2, polygonOffsetUnits:4,
+    vertexShader:`uniform vec4 uP; varying float vV,vU; ${GLSL}
+      void main(){ vV=position.y+.5; vU=position.x*2.;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(shape(${kind}.,uP,position.x*2.,vV),1.); }`,
+    fragmentShader:`uniform vec3 uC; uniform float uIn; varying float vV,vU;
+      void main(){ float rim=max(smoothstep(.86,1.,vV),smoothstep(.88,1.,abs(vU))*vV);
+        vec3 c=mix(uC*(.35+1.1*vV*vV), ${kind}.<1. ? vec3(.95,.45,.66) : uC*2.5, rim*.8);
+        gl_FragColor=vec4(c, smoothstep(.6,1.,uIn)*.96); }`}));
+  mesh.frustumCulled=false; mesh.renderOrder=-1; scene.add(mesh);
+}
+petals.forEach(p=>backing(0,p,'#46081f'));
+backing(1,[0,0,0,0],'#0d2a1b');
+leaves.forEach(p=>backing(2,p,'#0d2a1b'));
+
+// ---------- tap to read (same shape maths on the CPU) ----------
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+function shapeJS(kind,P,u,v,out){
+  if(kind===0){
+    const [a,k,len,half]=P;
+    let o=clamp(uniforms.uBloom.value*1.5-(1-k)*.5); o=o*o*(3-2*o);
+    const mix=(x,y)=>x+(y-x)*o;
+    const t0=mix(.55+.3*k,.12+1.05*k*k+.15*k), d=(mix(-.65,-.55+2.5*k*k)-t0)||.001;
+    const vv=v*(1-.2*u**4);
+    let r=.08+len*(Math.cos(t0)-Math.cos(t0+d*vv))/d+u*.07*vv;
+    const y=len*(Math.sin(t0+d*vv)-Math.sin(t0))/d+u*u*vv*.16+Math.sin(u*5+a*3)*.05*vv*vv*o;
+    const ang=a+u*half*(.25+.75*Math.sin(Math.min(vv*1.25,1)*1.5708));
+    return out.set(Math.cos(ang)*r, y+(1-k)*.3, Math.sin(ang)*r);
+  }
+  if(kind===1) return out.set(Math.cos(u*Math.PI)*.085+Math.sin(v*3)*.12, -v*4.4+.03, Math.sin(u*Math.PI)*.085);
+  const [a,h]=P, w=Math.sin(v*Math.PI)*(1-v*.35)*.48, r=v*1.6, s=u*w;
+  return out.set(Math.cos(a)*r-Math.sin(a)*s+Math.sin(-h/4.4*3)*.12, h+v*.85-v*v*.45+Math.abs(u)*w*.35, Math.sin(a)*r+Math.cos(a)*s);
+}
+const info=document.getElementById('info');
+function show(i){
+  info.innerHTML='';
+  const s=document.createElement('small'); s.textContent=L[i][0];
+  info.append(s,L[i][1]);
+}
+let down;
+const el=renderer.domElement;
+el.addEventListener('pointerdown',e=>down=e.isPrimary?[e.clientX,e.clientY]:null);
+el.addEventListener('pointerup',e=>{
+  if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6) return;
+  const q=new THREE.Vector3(); let best=-1, depth=2, near=14;
+  for(let i=0;i<TOTAL;i++){
+    shapeJS(aM[i*4+1], aP.subarray(i*4,i*4+4), aS[i*4], aS[i*4+1]+aS[i*4+2]/2, q).project(camera);
+    const d=Math.hypot((q.x+1)/2*innerWidth-e.clientX,(1-q.y)/2*innerHeight-e.clientY);
+    // prefer what is in front among close hits
+    if(q.z<1 && d<14 && (q.z<depth-.0015 || (q.z<depth+.0015 && d<near))){best=i;depth=q.z;near=d;}
+  }
+  if(best>=0) show(aM[best*4]);
+});
+
+// ---------- controls + animation ----------
+let start=performance.now(), manual=false;
+const slider=document.getElementById('bloom'), count=document.getElementById('count');
+slider.oninput=()=>{manual=true; uniforms.uBloom.value=+slider.value;};
+pick.onchange=()=>{const i=+pick.value; uniforms.uSel.value=i; if(i>=0) show(i);};
+document.getElementById('replay').onclick=()=>{start=performance.now(); manual=false; home();};
+document.getElementById('spin').onclick=e=>{
+  controls.autoRotate=!controls.autoRotate;
+  e.target.textContent=controls.autoRotate?'Pause spin':'Spin';
+};
+renderer.setAnimationLoop(now=>{
+  const t=Math.max(0,(now-start)/1000);
+  uniforms.uTime.value=t;
+  uniforms.uIn.value=clamp(t/3.5);              // words assemble into a bud
+  if(!manual){ uniforms.uBloom.value=clamp((t-3.5)/4.5); slider.value=uniforms.uBloom.value; } // then it blooms
+  count.textContent=Math.floor(TOTAL*clamp(t/3.5)).toLocaleString('en-US');
+  controls.update(); renderer.render(scene,camera);
+});
+</script>
+</body>
+</html>
